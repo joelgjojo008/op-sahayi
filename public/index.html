@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OP Sahayi</title>
+<style>
+  :root {
+    --bg: #eef3f0;
+    --ink: #12302a;
+    --soft: #5b7a71;
+    --g: #0b6e4f;
+    --g2: #e0efe8;
+    --warn: #b3261e;
+    --card: #fff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1a17;
+      --ink: #e6f2ed;
+      --soft: #8fb0a4;
+      --g: #3dbb8f;
+      --g2: #1a2f29;
+      --card: #15251f;
+      --warn: #ff8a80;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Noto Sans Malayalam", "Manjari", system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  main {
+    width: 100%;
+    max-width: 520px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  h1 {
+    font-size: 22px;
+    margin: 0;
+    user-select: none;
+  }
+  select {
+    font-size: 16px;
+    padding: 6px;
+    border-radius: 8px;
+    border: 1px solid var(--soft);
+    background: var(--card);
+    color: var(--ink);
+  }
+  .steps {
+    display: flex;
+    gap: 6px;
+  }
+  .steps span {
+    flex: 1;
+    text-align: center;
+    padding: 8px 2px;
+    border-radius: 8px;
+    background: var(--g2);
+    color: var(--soft);
+    font-size: 14px;
+  }
+  .steps span.on {
+    background: var(--g);
+    color: #fff;
+  }
+  .steps span.done {
+    color: var(--g);
+    font-weight: 700;
+  }
+  #say {
+    font-size: 26px;
+    line-height: 1.45;
+    min-height: 120px;
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px;
+    border-left: 8px solid var(--g);
+  }
+  #heard {
+    font-size: 18px;
+    color: var(--soft);
+    min-height: 24px;
+  }
+  #cards {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .card {
+    background: var(--card);
+    border: 2px solid var(--g);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 20px;
+  }
+  .card.warn {
+    border-color: var(--warn);
+    color: var(--warn);
+    font-weight: 700;
+  }
+  .token {
+    text-align: center;
+    font-size: 30px;
+  }
+  .token b {
+    display: block;
+    font-size: 64px;
+    color: var(--g);
+  }
+  #mic {
+    align-self: center;
+    width: 128px;
+    height: 128px;
+    border-radius: 50%;
+    border: 0;
+    background: var(--g);
+    color: #fff;
+    font-size: 44px;
+    cursor: pointer;
+  }
+  #mic.live {
+    animation: pulse 1s infinite;
+    background: var(--warn);
+  }
+  @keyframes pulse {
+    50% { transform: scale(1.07); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #mic.live { animation: none; }
+  }
+  button:focus-visible,
+  select:focus-visible,
+  input:focus-visible,
+  a:focus-visible {
+    outline: 3px solid var(--warn);
+    outline-offset: 2px;
+  }
+  .row {
+    display: flex;
+    gap: 8px;
+  }
+  .row button {
+    flex: 1;
+    font-size: 18px;
+    padding: 12px;
+    border-radius: 10px;
+    border: 2px solid var(--g);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  form {
+    display: flex;
+    gap: 8px;
+  }
+  input {
+    flex: 1;
+    font-size: 18px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--soft);
+    background: var(--card);
+    color: var(--ink);
+  }
+  form button {
+    font-size: 18px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: 0;
+    background: var(--g);
+    color: #fff;
+    cursor: pointer;
+  }
+  #call {
+    display: none;
+    text-align: center;
+    background: var(--warn);
+    color: #fff;
+    padding: 18px;
+    border-radius: 12px;
+    font-size: 28px;
+    text-decoration: none;
+    font-weight: 700;
+  }
+  .bookings {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 12px;
+    border: 1px solid var(--g2);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .bookings h2 {
+    margin: 0;
+    font-size: 17px;
+  }
+  .booking-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .booking-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    background: var(--g2);
+  }
+  .booking-meta {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .booking-meta strong {
+    color: var(--g);
+  }
+  .cancel-btn {
+    border: 1px solid var(--warn);
+    background: transparent;
+    color: var(--warn);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .cancel-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+  .booking-empty,
+  #bookings-status {
+    font-size: 14px;
+    color: var(--soft);
+  }
+  #note,
+  #debug {
+    font-size: 14px;
+    color: var(--soft);
+  }
+  #debug {
+    display: none;
+    background: var(--card);
+    padding: 8px;
+    border-radius: 8px;
+    white-space: pre-wrap;
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="title">OP സഹായി</h1>
+    <select id="lang" aria-label="Language">
+      <option value="ml">മലയാളം</option>
+      <option value="en">English</option>
+    </select>
+  </header>
+  <div class="steps" id="steps"></div>
+  <div id="say" aria-live="polite"></div>
+  <div id="heard"></div>
+  <div id="cards"></div>
+  <a id="call" href="tel:108">📞 Call 108</a>
+  <button id="mic" type="button" aria-label="Speak">🎤</button>
+  <div class="row">
+    <button id="repeat" type="button">വീണ്ടും പറയൂ</button>
+    <button id="restart" type="button">തുടക്കം മുതൽ</button>
+  </div>
+  <form id="typed">
+    <input id="txt" placeholder="Type here if the mic is not working" autocomplete="off">
+    <button id="send" type="submit">Send</button>
+  </form>
+  <section id="bookings-panel" class="bookings" aria-live="polite">
+    <h2 id="bookings-title">എന്റെ ബുക്കിംഗുകൾ · My bookings</h2>
+    <div id="bookings-list" class="booking-list"></div>
+    <div id="bookings-status"></div>
+  </section>
+  <div id="note"></div>
+  <div id="debug"></div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
