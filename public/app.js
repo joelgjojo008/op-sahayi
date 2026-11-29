@@ -409,12 +409,43 @@ async function cancelBooking(bookingId, btn) {
   }
 }
 
-function speak(text) {
+let voiceCache = [];
+const isMlVoice = v => v.lang.replace('_', '-').toLowerCase().startsWith('ml');
+const NO_ML_VOICE = 'No Malayalam voice on this device, so the reply is shown as text only. On Android: Settings > Google Text-to-speech > Install voice data > Malayalam. Or switch to English.';
+
+function loadVoices() {
+  voiceCache = speechSynthesis.getVoices();
+  return voiceCache;
+}
+
+// Chrome loads voices asynchronously, so the list is empty on the first call.
+function waitForVoices(ms = 1500) {
   return new Promise(resolve => {
-    if (!('speechSynthesis' in window)) {
-      resolve();
+    if (loadVoices().length) {
+      resolve(voiceCache);
       return;
     }
+    const timer = setTimeout(() => resolve(loadVoices()), ms);
+    speechSynthesis.addEventListener('voiceschanged', () => {
+      clearTimeout(timer);
+      resolve(loadVoices());
+    }, { once: true });
+  });
+}
+
+async function speak(text) {
+  if (!('speechSynthesis' in window)) {
+    return;
+  }
+  const voices = await waitForVoices();
+  const mlVoice = voices.find(isMlVoice);
+  const android = /android/i.test(navigator.userAgent);
+  // Without a Malayalam voice, an English voice reads Malayalam script as noise. Show text instead.
+  if (lang === 'ml' && !mlVoice && !android) {
+    $('note').textContent = NO_ML_VOICE;
+    return;
+  }
+  return new Promise(resolve => {
     cancelSpeech();
     let settled = false;
     const finish = () => {
@@ -426,16 +457,13 @@ function speak(text) {
     };
     const safetyMs = Math.max(4000, Math.min(12000, text.length * 140));
     const safetyTimer = setTimeout(finish, safetyMs);
-
     const u = new SpeechSynthesisUtterance(text);
-    const voices = speechSynthesis.getVoices();
     if (lang === 'ml') {
-      const mlVoice = voices.find(v => v.lang.replace('_', '-').toLowerCase().startsWith('ml'));
       if (mlVoice) {
         u.voice = mlVoice;
         u.lang = mlVoice.lang;
       } else {
-        u.lang = 'ml-IN';
+        u.lang = 'ml-IN'; // Android Chrome can still use Google TTS even if the list is empty
       }
     } else {
       const enVoice =
@@ -448,7 +476,7 @@ function speak(text) {
         u.lang = 'en-IN';
       }
     }
-    u.rate = 0.85;
+    u.rate = 0.9;
     u.onend = finish;
     u.onerror = finish;
     try {
@@ -873,7 +901,8 @@ $('title').onclick = () => {
 };
 
 if ('speechSynthesis' in window) {
-  speechSynthesis.onvoiceschanged = () => {};
+  speechSynthesis.onvoiceschanged = loadVoices;
+  loadVoices();
 }
 
 applyLangLabels();
